@@ -1,49 +1,42 @@
 ##############################################################################
 # PUBLIC Zone Load Balancing
 ##############################################################################
-resource "aws_alb" "public-load-balancer" {
-  name            = "public-load-balancer"
-  security_groups = ["${aws_security_group.public-alb-sg.id}"]
-
-  subnets = [
-    "${aws_subnet.public-subnet.0.id}",
-    "${aws_subnet.public-subnet.1.id}",
-  ]
+resource "aws_lb" "public" {
+  name               = "public-load-balancer"
+  load_balancer_type = "application"
+  security_groups    = [aws_security_group.public_alb.id]
+  subnets            = aws_subnet.public[*].id
 }
 
-resource "aws_alb_target_group" "public-ecs-target-group" {
+resource "aws_lb_target_group" "public" {
   name     = "public-ecs-target-group"
-  port     = "80"
+  port     = 80
   protocol = "HTTP"
-  vpc_id   = "${aws_vpc.vpc.id}"
+  vpc_id   = aws_vpc.main.id
 
   health_check {
-    healthy_threshold   = "5"
-    unhealthy_threshold = "2"
-    interval            = "30"
+    healthy_threshold   = 5
+    unhealthy_threshold = 2
+    interval            = 30
     matcher             = "200"
     path                = "/"
     port                = "traffic-port"
     protocol            = "HTTP"
-    timeout             = "5"
+    timeout             = 5
   }
 
-  depends_on = [
-    "aws_alb.public-load-balancer",
-  ]
-
-  tags {
+  tags = {
     Name = "public-ecs-target-group"
   }
 }
 
-resource "aws_alb_listener" "public-alb-listener" {
-  load_balancer_arn = "${aws_alb.public-load-balancer.arn}"
-  port              = "80"
+resource "aws_lb_listener" "public" {
+  load_balancer_arn = aws_lb.public.arn
+  port              = 80
   protocol          = "HTTP"
 
   default_action {
-    target_group_arn = "${aws_alb_target_group.public-ecs-target-group.arn}"
+    target_group_arn = aws_lb_target_group.public.arn
     type             = "forward"
   }
 }
@@ -51,49 +44,42 @@ resource "aws_alb_listener" "public-alb-listener" {
 ##############################################################################
 # App Servers Load Balancing
 ##############################################################################
-resource "aws_alb" "appservers-load-balancer" {
-  name            = "appservers-load-balancer"
-  security_groups = ["${aws_security_group.appservers-alb-sg.id}"]
-
-  subnets = [
-    "${aws_subnet.private-subnet.0.id}",
-    "${aws_subnet.private-subnet.1.id}",
-  ]
+resource "aws_lb" "appservers" {
+  name               = "appservers-load-balancer"
+  load_balancer_type = "application"
+  security_groups    = [aws_security_group.appservers_alb.id]
+  subnets            = aws_subnet.private[*].id
 }
 
-resource "aws_alb_target_group" "appservers-ecs-target-group" {
+resource "aws_lb_target_group" "appservers" {
   name     = "appservers-ecs-target-group"
-  port     = "80"
+  port     = 80
   protocol = "HTTP"
-  vpc_id   = "${aws_vpc.vpc.id}"
+  vpc_id   = aws_vpc.main.id
 
   health_check {
-    healthy_threshold   = "5"
-    unhealthy_threshold = "2"
-    interval            = "30"
+    healthy_threshold   = 5
+    unhealthy_threshold = 2
+    interval            = 30
     matcher             = "200"
     path                = "/"
     port                = "traffic-port"
     protocol            = "HTTP"
-    timeout             = "5"
+    timeout             = 5
   }
 
-  depends_on = [
-    "aws_alb.appservers-load-balancer",
-  ]
-
-  tags {
+  tags = {
     Name = "appservers-ecs-target-group"
   }
 }
 
-resource "aws_alb_listener" "app-alb-listener" {
-  load_balancer_arn = "${aws_alb.appservers-load-balancer.arn}"
-  port              = "80"
+resource "aws_lb_listener" "appservers" {
+  load_balancer_arn = aws_lb.appservers.arn
+  port              = 80
   protocol          = "HTTP"
 
   default_action {
-    target_group_arn = "${aws_alb_target_group.appservers-ecs-target-group.arn}"
+    target_group_arn = aws_lb_target_group.appservers.arn
     type             = "forward"
   }
 }
@@ -101,49 +87,42 @@ resource "aws_alb_listener" "app-alb-listener" {
 ##############################################################################
 # DB Servers Load Balancing
 ##############################################################################
-resource "aws_alb" "dbservers-load-balancer" {
-  name            = "dbservers-load-balancer"
-  security_groups = ["${aws_security_group.dbservers-alb-sg.id}"]
-
-  subnets = [
-    "${aws_subnet.database-subnet.0.id}",
-    "${aws_subnet.database-subnet.1.id}",
-  ]
+resource "aws_lb" "dbservers" {
+  name               = "dbservers-load-balancer"
+  load_balancer_type = "application"
+  security_groups    = [aws_security_group.dbservers_alb.id]
+  subnets            = aws_subnet.database[*].id
 }
 
-resource "aws_alb_target_group" "dbservers-ecs-target-group" {
+resource "aws_lb_target_group" "dbservers" {
   name     = "dbservers-ecs-target-group"
-  port     = "80"
+  port     = 80
   protocol = "HTTP"
-  vpc_id   = "${aws_vpc.vpc.id}"
+  vpc_id   = aws_vpc.main.id
 
   health_check {
-    healthy_threshold   = "5"
-    unhealthy_threshold = "2"
-    interval            = "30"
+    healthy_threshold   = 5
+    unhealthy_threshold = 2
+    interval            = 30
     matcher             = "200"
     path                = "/"
     port                = "traffic-port"
     protocol            = "HTTP"
-    timeout             = "5"
+    timeout             = 5
   }
 
-  depends_on = [
-    "aws_alb.dbservers-load-balancer",
-  ]
-
-  tags {
+  tags = {
     Name = "dbservers-ecs-target-group"
   }
 }
 
-resource "aws_alb_listener" "db-alb-listener" {
-  load_balancer_arn = "${aws_alb.dbservers-load-balancer.arn}"
-  port              = "80"
+resource "aws_lb_listener" "dbservers" {
+  load_balancer_arn = aws_lb.dbservers.arn
+  port              = 80
   protocol          = "HTTP"
 
   default_action {
-    target_group_arn = "${aws_alb_target_group.dbservers-ecs-target-group.arn}"
+    target_group_arn = aws_lb_target_group.dbservers.arn
     type             = "forward"
   }
 }

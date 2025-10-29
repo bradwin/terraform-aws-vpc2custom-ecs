@@ -17,7 +17,7 @@ ECS clusters are created on each tier and sample off-the-shelf Docker containers
 
 To run this, make sure you have setup the following pre-requisites:
 
-  - Terraform v0.11.7 (or latest)
+  - Terraform v1.3 (or later)
   - AWS keys set as environment variables using `TF_VAR_aws_access_key` and `TF_VAR_aws_secret_key`. Optionally, you may add these in terraform.tfvars
 
 Clone the repository from GitHub:
@@ -39,7 +39,7 @@ The default configuration installs nginx on the web servers. Test your configura
 To **teardown**, use Terraform destroy: 
 
 ```sh
-$ terraform destroy -force
+$ terraform destroy
 ```
 
 ## Configuration 
@@ -54,7 +54,7 @@ Note that the current version supports 2 availability zone only. Ensure that `av
 | `vpc_name`           | `"test_vpc"`                               | Name of the VPC                                    | 
 | `vpc_cidr`           | `"192.168.0.0/16"`                         | CIDR block for the VPC                             | 
 | `availability_zones` | `["eu-west-1a", "eu-west-1b"]`             | AZs to use, these should both be within the region |
-| `public_subnet`      | `["192.168.101.0/24", "192.168.102.0/24"]` | CIDR blocks for the public subnets                 |
+| `public_subnets`     | `["192.168.101.0/24", "192.168.102.0/24"]` | CIDR blocks for the public subnets                 |
 | `private_subnets`    | `["192.168.1.0/24", "192.168.2.0/24"]`     | CIDR blocks for the app server subnets             | 
 | `database_subnets`   | `["192.168.201.0/24", "192.168.202.0/24"]` | CIDR blocks for the database subnets               |
 | `ecs_key_pair_name`  | n/a                                        | change this to your key pair                       |
